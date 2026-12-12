@@ -1,0 +1,13 @@
+equivalence: adversarial cases and 200000 random manifests agree
+depth=0
+  n=  1000 base=     76.81ms new=   0.525ms speedup=      146x rounds=5
+  n=  5000 base=   2045.99ms new=   2.273ms speedup=      900x rounds=5
+  n= 10000 base=   7787.71ms new=   4.238ms speedup=     1838x rounds=3
+  n= 20000 base=  31285.21ms new=   8.885ms speedup=     3521x rounds=1
+  n= 40000 base= 126211.49ms new=  25.972ms speedup=     4859x rounds=1
+depth=3
+  n=  1000 base=     78.11ms new=   0.571ms speedup=      137x rounds=5
+  n=  5000 base=   1968.47ms new=   2.388ms speedup=      824x rounds=5
+  n= 10000 base=   7793.30ms new=   5.185ms speedup=     1503x rounds=3
+  n= 20000 base=  31897.73ms new=  10.891ms speedup=     2929x rounds=1
+  n= 40000 base= 130536.98ms new=  21.547ms speedup=     6058x rounds=1

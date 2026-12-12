@@ -1,0 +1,5 @@
+   Compiling nemoclaw-runtime v0.1.0 (D:\contris\NemoClaw\crates\nemoclaw-runtime)
+   Compiling manifest-oracle v0.1.0 (D:\contris\nemoclaw-exp\manifest-oracle)
+    Finished `release` profile [optimized] target(s) in 11.83s
+     Running `target\release\decode_base.exe 35000`
+n=35000 bytes=4165104 base_ok=true base_validate_seconds=54.772

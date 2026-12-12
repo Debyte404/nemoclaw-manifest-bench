@@ -1,0 +1,11 @@
+[package]
+name = "manifest-oracle"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+nemoclaw-runtime = { path = "../../NemoClaw/crates/nemoclaw-runtime", default-features = false }
+regex = "1"
+serde_json = "1"
+
+

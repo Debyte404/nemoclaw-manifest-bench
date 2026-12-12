@@ -1,0 +1,11 @@
+[package]
+name = "manifest-bench"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde_json = "1"
+nemoclaw-runtime = { path = "../../NemoClaw/crates/nemoclaw-runtime", default-features = false }
+regex = "1"
+
+

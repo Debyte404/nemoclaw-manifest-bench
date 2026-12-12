@@ -1,0 +1,11 @@
+   Compiling manifest-oracle v0.1.0 (D:\contris\nemoclaw-manifest-bench\oracle)
+    Finished `release` profile [optimized] target(s) in 1.98s
+     Running `target\release\sizes.exe`
+n=35000 flat modified=false bytes=5075104 cap=4194304 fits=false
+n=35000 flat modified=true bytes=4970104 cap=4194304 fits=false
+n=35000 depth3 modified=false bytes=5378433 cap=4194304 fits=false
+n=35000 depth3 modified=true bytes=5273433 cap=4194304 fits=false
+n=40000 flat modified=false bytes=5800104 cap=4194304 fits=false
+n=40000 flat modified=true bytes=5680104 cap=4194304 fits=false
+n=40000 depth3 modified=false bytes=6146762 cap=4194304 fits=false
+n=40000 depth3 modified=true bytes=6026762 cap=4194304 fits=false

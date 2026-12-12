@@ -1,0 +1,7 @@
+[workspace]
+members = ["bench", "oracle"]
+resolver = "2"
+
+[profile.release]
+debug = false
+lto = "thin"

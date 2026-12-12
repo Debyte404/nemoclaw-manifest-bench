@@ -1,0 +1,5 @@
+n=  1000 bytes=  119104 parse=    0.28ms decode(patched)=    1.08ms
+n=  5000 bytes=  595104 parse=    1.39ms decode(patched)=    3.97ms
+n= 10000 bytes= 1190104 parse=    3.23ms decode(patched)=    8.04ms
+n= 20000 bytes= 2380104 parse=    5.90ms decode(patched)=   16.01ms
+n= 35000 bytes= 4165104 parse=   12.32ms decode(patched)=   29.50ms
