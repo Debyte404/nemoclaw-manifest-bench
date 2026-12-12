@@ -11,7 +11,7 @@ pull request.
   inventories.
 - `oracle`: an exact-error differential check over 332,498 manifests (base copy, patched function,
   and an independent semantic oracle), plus the local decode and deep-path probes.
-- `results/`: the raw logs from the Windows and WSL2 runs quoted in the pull request.
+- `results/`: the raw logs from the Windows and both WSL2 runs quoted in the pull request.
 
 ## Layout
 
@@ -68,9 +68,9 @@ taskset -c 0 target/release/manifest-bench | tee results/manifest-bench-linux.lo
 
 ## Expected results
 
-Both runs are release with thin LTO on an Intel Core i7-14650HX. Base and patched ran interleaved
+The runs are release with thin LTO on an Intel Core i7-14650HX. Base and patched ran interleaved
 in one process; medians of 5 rounds at 1,000 and 5,000 entries, 3 rounds at 10,000, and one round
-at 20,000 and 40,000.
+at 20,000 and 40,000. The WSL2 table is the first run; a second run checked run-to-run variance.
 
 Windows 11, pinned to logical CPU 0:
 
@@ -92,6 +92,10 @@ WSL2 (Arch Linux) on the same host, pinned to vCPU 0
 | 10,000 | 4.421 s | 3.124 ms | 4.959 s | 3.426 ms |
 | 20,000 | 22.37 s | 6.298 ms | 22.73 s | 7.576 ms |
 | 40,000 | 69.39 s | 23.881 ms | 73.96 s | 23.539 ms |
+
+A second WSL2 run (`results/manifest-bench-linux-rerun.log`) placed the 10,000-entry patched rows
+within 4 percent. The single-sample 20,000- and 40,000-entry patched rows moved by up to about 2
+times between runs, so read those rows as scale, not precision.
 
 The nested case mixes one third flat names and five-segment paths
 (`metadata/part-…/sub0/sub1/file-…`), matching the generator's `depth=3` setting.
@@ -122,7 +126,8 @@ The raw logs are in `results/`.
   run is pinned to one P-core and the WSL2 run to vCPU 0.
 - The benchmark uses synthetic names. The runtime executes on Linux; the Linux timings are from
   WSL2, a virtual machine, so they are not a bare-metal measurement.
-- The 20,000- and 40,000-entry timings are single samples.
+- The 20,000- and 40,000-entry timings are single samples; the WSL2 patched rows at those sizes
+  moved by up to about 2 times between runs.
 - The production workspace release profile differs from the harness profile (the harness uses thin
   LTO for both sides).
 
