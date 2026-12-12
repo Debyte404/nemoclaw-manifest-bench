@@ -11,7 +11,7 @@ pull request.
   inventories.
 - `oracle`: an exact-error differential check over 332,498 manifests (base copy, patched function,
   and an independent semantic oracle), plus the local decode and deep-path probes.
-- `results/`: the raw logs from the run quoted in the pull request.
+- `results/`: the raw logs from the Windows and WSL2 runs quoted in the pull request.
 
 ## Layout
 
@@ -58,13 +58,21 @@ the `manifest-oracle` package. `ancestor_stress` times the rejected ancestor sca
 `stress` prints the ancestor check next to the final check for one deep path; `flat_stress` prints
 the same comparison for flat and nested names.
 
-If possible, pin one P-core. The reported run used logical CPU 0 on the Intel Core i7-14650HX.
+If possible, pin one CPU. The Windows run used logical CPU 0 on the Intel Core i7-14650HX; the WSL2
+run used `taskset -c 0`.
+
+```sh
+cargo build --release -p manifest-bench
+taskset -c 0 target/release/manifest-bench | tee results/manifest-bench-linux.log
+```
 
 ## Expected results
 
-Final run, release with thin LTO, Windows 11, Intel Core i7-14650HX, pinned to one P-core. Base and
-patched ran interleaved in one process; medians of 5 rounds at 1,000 and 5,000 entries, 3 rounds at
-10,000, and one round at 20,000 and 40,000.
+Both runs are release with thin LTO on an Intel Core i7-14650HX. Base and patched ran interleaved
+in one process; medians of 5 rounds at 1,000 and 5,000 entries, 3 rounds at 10,000, and one round
+at 20,000 and 40,000.
+
+Windows 11, pinned to logical CPU 0:
 
 | Files | Base, flat | Patched, flat | Base, nested | Patched, nested |
 |---|---|---|---|---|
@@ -73,6 +81,17 @@ patched ran interleaved in one process; medians of 5 rounds at 1,000 and 5,000 e
 | 10,000 | 7.79 s | 4.238 ms | 7.79 s | 5.185 ms |
 | 20,000 | 31.3 s | 8.885 ms | 31.9 s | 10.891 ms |
 | 40,000 | 126.2 s | 25.972 ms | 130.5 s | 21.547 ms |
+
+WSL2 (Arch Linux) on the same host, pinned to vCPU 0
+(`results/manifest-bench-linux.log`):
+
+| Files | Base, flat | Patched, flat | Base, nested | Patched, nested |
+|---|---|---|---|---|
+| 1,000 | 43.92 ms | 0.409 ms | 49.70 ms | 0.453 ms |
+| 5,000 | 1.15 s | 1.602 ms | 1.31 s | 1.855 ms |
+| 10,000 | 4.421 s | 3.124 ms | 4.959 s | 3.426 ms |
+| 20,000 | 22.37 s | 6.298 ms | 22.73 s | 7.576 ms |
+| 40,000 | 69.39 s | 23.881 ms | 73.96 s | 23.539 ms |
 
 The nested case mixes one third flat names and five-segment paths
 (`metadata/part-…/sub0/sub1/file-…`), matching the generator's `depth=3` setting.
@@ -99,10 +118,10 @@ The raw logs are in `results/`.
   NemoClaw checkout.
 - The harness asserts that both validators accept the timed manifest. `black_box` wraps both timed
   results. A control at 10,000 entries measured 4.10 ms with `black_box` and 4.14 ms without.
-- The host is a hybrid Intel Core i7-14650HX; core placement changes absolute times. The reported
-  run is pinned to one P-core.
-- The benchmark uses synthetic names. The runtime executes on Linux; these timings are from
-  Windows 11.
+- The host is a hybrid Intel Core i7-14650HX; core placement changes absolute times. The Windows
+  run is pinned to one P-core and the WSL2 run to vCPU 0.
+- The benchmark uses synthetic names. The runtime executes on Linux; the Linux timings are from
+  WSL2, a virtual machine, so they are not a bare-metal measurement.
 - The 20,000- and 40,000-entry timings are single samples.
 - The production workspace release profile differs from the harness profile (the harness uses thin
   LTO for both sides).
