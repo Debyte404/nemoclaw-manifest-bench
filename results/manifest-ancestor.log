@@ -1,0 +1,4 @@
+   Compiling manifest-oracle v0.1.0 (D:\contris\nemoclaw-manifest-bench\oracle)
+    Finished `release` profile [optimized] target(s) in 3.90s
+     Running `target\release\ancestor_stress.exe 2000000`
+segments=2000000 ancestor_conflict=false elapsed=129.089s

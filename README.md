@@ -53,9 +53,10 @@ cargo run --release -p manifest-oracle --bin decode_base -- 35000
 cargo run --release -p manifest-oracle --bin decode_stress -- 2000000
 ```
 
-The optional probes are `base_only`, `flat_stress`, `sizes`, and `stress` in the `manifest-oracle`
-package. `stress` prints the rejected ancestor check next to the final check for one deep path;
-`flat_stress` prints the same comparison for flat and depth-3 names.
+The optional probes are `ancestor_stress`, `base_only`, `flat_stress`, `sizes`, and `stress` in
+the `manifest-oracle` package. `ancestor_stress` times the rejected ancestor scan on one long path;
+`stress` prints the ancestor check next to the final check for one deep path; `flat_stress` prints
+the same comparison for flat and nested names.
 
 If possible, pin one P-core. The reported run used logical CPU 0 on the Intel Core i7-14650HX.
 
@@ -65,7 +66,7 @@ Final run, release with thin LTO, Windows 11, Intel Core i7-14650HX, pinned to o
 patched ran interleaved in one process; medians of 5 rounds at 1,000 and 5,000 entries, 3 rounds at
 10,000, and one round at 20,000 and 40,000.
 
-| Files | Base, flat | Patched, flat | Base, depth 3 | Patched, depth 3 |
+| Files | Base, flat | Patched, flat | Base, nested | Patched, nested |
 |---|---|---|---|---|
 | 1,000 | 76.81 ms | 0.525 ms | 78.11 ms | 0.571 ms |
 | 5,000 | 2.05 s | 2.273 ms | 1.97 s | 2.388 ms |
@@ -73,15 +74,21 @@ patched ran interleaved in one process; medians of 5 rounds at 1,000 and 5,000 e
 | 20,000 | 31.3 s | 8.885 ms | 31.9 s | 10.891 ms |
 | 40,000 | 126.2 s | 25.972 ms | 130.5 s | 21.547 ms |
 
+The nested case mixes one third flat names and five-segment paths
+(`metadata/part-…/sub0/sub1/file-…`), matching the generator's `depth=3` setting.
+
 The 20,000- and 40,000-entry rows are scaling proxies above the Hugging Face cap of 10,000 entries;
 the 40,000-entry rows are also above the 4 MiB cap at these names.
 
 Local decode and deep-path probes:
 
-- `decode_base -- 35000`: 54.772 s for the base validation of the exact 35,000-entry document
-  (4,165,104 bytes, under the 4 MiB cap).
-- `decode` (patched): 29.50 ms for the same document.
-- `decode_stress -- 2000000`: 17 ms for a valid 4 MiB path with 2,000,000 segments.
+- `decode_base -- 35000`: 54.772 s for one base validation of the exact 35,000-entry document
+  (4,165,104 bytes, under the 4 MiB cap). A start validates the same manifest up to six times
+  (three decodes), so a replaced but still valid manifest can delay startup by several minutes.
+- `decode` (patched): 29.50 ms for the same document, including JSON parse.
+- `decode_stress -- 2000000`: 17 ms full decode for a valid 4 MiB path with 2,000,000 segments.
+- `ancestor_stress -- 2000000`: the rejected ancestor scan on the same path. It took 129.089 s on
+  the reported host; reviewer runs measured 93 to 133 s. The final decode of the same path is 17 ms.
 - `manifest-oracle`: `checked 332498 manifests ... PASS`.
 
 The raw logs are in `results/`.
